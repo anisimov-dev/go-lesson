@@ -52,8 +52,8 @@ func IsBinaryPalindrome(n int) bool {
 
 	val := strconv.FormatInt(int64(n), 2)
 	for i := 0; i <= len(val)/2; i++ {
-		len := len(val) - 1
-		if val[i] != val[len-i] {
+		ln := len(val) - 1
+		if val[i] != val[ln-i] {
 			return false
 		}
 	}
