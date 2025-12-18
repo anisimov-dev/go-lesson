@@ -2,41 +2,42 @@ package main
 
 import (
 	"fmt"
-	"go-lesson/documentstore"
+	"go-lesson/users"
 )
 
 func main() {
-	doc1 := &documentstore.Document{
-		Fields: map[string]documentstore.DocumentField{
-			"key":   {Type: documentstore.DocumentFieldTypeString, Value: "user1"},
-			"name":  {Type: documentstore.DocumentFieldTypeString, Value: "cat1"},
-			"age":   {Type: documentstore.DocumentFieldTypeNumber, Value: 22},
-			"admin": {Type: documentstore.DocumentFieldTypeBool, Value: true},
-		},
+	servce := users.NewService()
+
+	u1 := &users.User{ID: "1", Name: "Alice"}
+	u2 := &users.User{ID: "2", Name: "Jon"}
+
+	if _, err := servce.CreateUser(u1); err != nil {
+		fmt.Println("Error: ", err)
 	}
 
-	documentstore.Put(doc1)
-
-	doc2 := &documentstore.Document{
-		Fields: map[string]documentstore.DocumentField{
-			"key":   {Type: documentstore.DocumentFieldTypeString, Value: "user2"},
-			"name":  {Type: documentstore.DocumentFieldTypeString, Value: "cat2"},
-			"age":   {Type: documentstore.DocumentFieldTypeNumber, Value: 33},
-			"admin": {Type: documentstore.DocumentFieldTypeBool, Value: false},
-		},
-	}
-	documentstore.Put(doc2)
-
-	if d, ok := documentstore.Get("user1"); ok {
-		fmt.Println("Found document:", d.Fields["key"].Value)
+	if _, err := servce.CreateUser(u2); err != nil {
+		fmt.Println("Error: ", err)
 	}
 
-	if documentstore.Delete("user1") {
-		fmt.Println("user1 deleted")
+	fmt.Println("====== Users ======")
+	servce.DumpJSON()
+
+	fmt.Println("\nGet user 1")
+	u, err := servce.GetUser("1")
+
+	if err != nil {
+		fmt.Println("Error: ", err)
+	} else {
+		fmt.Println("User: %+v", u)
 	}
 
-	fmt.Println("List:")
-	for _, d := range documentstore.List() {
-		fmt.Println("-", d.Fields["key"].Value)
+	fmt.Println("\n Delete user")
+	if err := servce.DeleteUser("2"); err != nil {
+		fmt.Println("Delete error: ", err)
+	} else {
+		fmt.Println("Deletes  user 2")
 	}
+
+	fmt.Println("\n After Delete")
+	servce.DumpJSON()
 }
